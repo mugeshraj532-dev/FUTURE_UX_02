@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PhysioCare — FUTURE_UX_02 | Physiotherapy Appointment Booking</title>
+<style>
+:root{
+  --bg:#F6F9FB; --teal:#0E7C7B; --teal-dark:#0A5E5D; --teal-soft:#E3F2F1;
+  --coral:#FF8A65; --coral-soft:#FFF0EA; --ink:#1F2A33; --muted:#6B7A86;
+  --line:#E2EBEF; --white:#fff; --radius:20px;
+  --shadow:0 18px 45px rgba(14,80,80,.16),0 4px 14px rgba(14,80,80,.08);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Inter","Poppins",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:radial-gradient(900px 600px at 12% 0%,#DFF0EE 0,transparent 55%),radial-gradient(800px 600px at 95% 100%,#FFE7DC 0,transparent 50%),var(--bg);color:var(--ink);min-height:100vh}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font:inherit}
+:focus-visible{outline:3px solid rgba(255,138,101,.65);outline-offset:2px;border-radius:10px}
+
+/* ---------- Page layout ---------- */
+.page{max-width:1180px;margin:0 auto;padding:44px 28px 60px;display:grid;grid-template-columns:1fr 430px;gap:56px;align-items:start}
+.intro{padding-top:26px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--white);border:1px solid var(--line);color:var(--teal-dark);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;border-radius:999px}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--coral);display:block}
+.intro h1{font-size:52px;line-height:1.05;letter-spacing:-.02em;margin:22px 0 6px}
+.intro h1 em{font-style:normal;color:var(--teal)}
+.intro .tag{font-size:20px;color:var(--muted);font-weight:500;margin-bottom:18px}
+.intro p.lead{font-size:16px;line-height:1.65;color:#41525E;max-width:540px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin:24px 0 34px}
+.chip{background:var(--white);border:1px solid var(--line);border-radius:999px;padding:9px 15px;font-size:13.5px;font-weight:600;color:#33444F}
+.chip b{color:var(--teal)}
+.switcher h2{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.switcher-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;max-width:540px}
+.sw{text-align:left;background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:12px 15px;font-size:14px;font-weight:600;color:#33444F;display:flex;align-items:center;gap:10px;transition:.18s;min-height:48px}
+.sw small{margin-left:auto;color:#9DB0BB;font-weight:700;font-size:11px}
+.sw:hover{border-color:var(--teal);transform:translateY(-1px)}
+.sw.active{background:var(--teal);border-color:var(--teal);color:#fff}
+.sw.active small{color:#BFE3E1}
+.hint{margin-top:20px;font-size:13.5px;color:var(--muted);line-height:1.6;max-width:520px}
+.hint b{color:var(--teal-dark)}
+
+/* ---------- Phone frame ---------- */
+.phone-wrap{position:sticky;top:28px;justify-self:center}
+.phone{width:390px;max-width:94vw;height:min(844px,calc(100vh - 56px));min-height:640px;background:#10201F;border-radius:54px;padding:11px;box-shadow:0 34px 80px rgba(16,45,45,.35),inset 0 0 0 2px #2A3F3E;position:relative}
+.phone::before,.phone::after{content:"";position:absolute;right:-3px;width:3px;border-radius:3px;background:#2A3F3E}
+.phone::before{top:190px;height:92px}.phone::after{top:300px;height:56px}
+.screen-shell{background:var(--bg);border-radius:44px;overflow:hidden;height:100%;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:112px;height:27px;background:#10201F;border-radius:999px;z-index:60}
+.statusbar{height:48px;flex:0 0 48px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 30px 6px;font-size:13.5px;font-weight:700;z-index:55;position:relative}
+.statusbar .icons{display:flex;gap:6px;align-items:center}
+.viewport{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;position:relative}
+.viewport::-webkit-scrollbar{display:none}
+.screen{display:none;padding:8px 22px 110px;animation:fade .28s ease}
+.screen.active{display:block}
+.screen.no-nav{padding-bottom:34px}
+@keyframes fade{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+
+/* ---------- Shared components ---------- */
+.logo{display:flex;align-items:center;gap:11px}
+.logo-mark{width:48px;height:48px;border-radius:15px;background:linear-gradient(140deg,var(--teal),#12A19A);display:grid;place-items:center;box-shadow:0 10px 22px rgba(14,124,123,.35);flex:0 0 48px}
+.logo-name{font-size:23px;font-weight:800;letter-spacing:-.02em}
+.logo-name span{color:var(--teal)}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:56px;border-radius:16px;background:var(--teal);color:#fff;font-size:16px;font-weight:700;transition:.18s;box-shadow:0 12px 24px rgba(14,124,123,.28)}
+.btn:hover{background:var(--teal-dark)} .btn:active{transform:scale(.985)}
+.btn.coral{background:var(--coral);box-shadow:0 12px 24px rgba(255,138,101,.35)}
+.btn.ghost{background:var(--white);color:var(--teal-dark);border:1.5px solid var(--line);box-shadow:none}
+.btn:disabled{background:#C7D6DB;box-shadow:none;cursor:not-allowed}
+.btn.small{width:auto;min-height:48px;padding:0 22px;font-size:14.5px;border-radius:13px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.topbar{display:flex;align-items:center;gap:14px;margin:6px 0 18px}
+.back{width:48px;height:48px;flex:0 0 48px;border-radius:15px;background:var(--white);border:1px solid var(--line);display:grid;place-items:center;font-size:20px;color:var(--teal-dark)}
+.topbar h2{font-size:21px;letter-spacing:-.01em}
+.topbar p{font-size:13px;color:var(--muted);margin-top:2px}
+.progress{margin:2px 0 20px}
+.progress .steps{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:#9DB0BB;margin-bottom:8px}
+.progress .steps .on{color:var(--teal)}
+.progress .track{height:7px;background:#E0EBEE;border-radius:99px;overflow:hidden}
+.progress .fill{height:100%;background:linear-gradient(90deg,var(--teal),#18A79F);border-radius:99px;transition:width .35s ease}
+.section-title{display:flex;justify-content:space-between;align-items:baseline;margin:26px 0 13px}
+.section-title h3{font-size:17.5px;letter-spacing:-.01em}
+.section-title button{color:var(--teal);font-weight:700;font-size:13.5px;min-height:36px}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px}
+.badge.teal{background:var(--teal-soft);color:var(--teal-dark)}
+.badge.coral{background:var(--coral-soft);color:#D95D33}
+.badge.grey{background:#EDF2F4;color:var(--muted)}
+.avatar{border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;flex:0 0 auto}
+.stars{color:#F5A623;letter-spacing:1px;font-size:13px}
+.field{margin-bottom:15px}
+.field label{display:block;font-size:13.5px;font-weight:700;margin-bottom:8px}
+.field input,.field textarea,.field select{width:100%;min-height:54px;border:1.5px solid var(--line);border-radius:14px;background:var(--white);padding:14px 16px;font-size:15px;color:var(--ink)}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.field .err{display:none;color:#C0392B;font-size:12.5px;font-weight:600;margin-top:6px}
+.field.invalid input{border-color:#E57373}.field.invalid .err{display:block}
+.toast{position:absolute;left:50%;bottom:104px;transform:translate(-50%,16px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:600;padding:13px 19px;border-radius:14px;opacity:0;pointer-events:none;transition:.3s;z-index:80;max-width:320px;text-align:center;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* Bottom navigation */
+.bottomnav{position:absolute;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;padding:10px 14px 22px;z-index:50}
+.bottomnav.hidden{display:none}
+.navitem{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:#93A6B1;min-height:52px;justify-content:center;border-radius:14px}
+.navitem svg{width:23px;height:23px}
+.navitem.active{color:var(--teal)}
+.navitem.active .navdot{width:5px;height:5px;border-radius:50%;background:var(--coral)}
+.navdot{width:5px;height:5px}
+
+/* Splash */
+.splash{text-align:center;padding-top:56px}
+.splash-art{width:238px;height:238px;margin:38px auto 30px;position:relative}
+.splash-art .ring{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#D9F0ED,#BFE6E1)}
+.splash-art .ring2{position:absolute;inset:30px;border-radius:50%;background:var(--white);box-shadow:var(--shadow);display:grid;place-items:center}
+.splash h2{font-size:29px;line-height:1.22;letter-spacing:-.02em;margin-bottom:12px}
+.splash h2 em{font-style:normal;color:var(--teal)}
+.splash p{color:var(--muted);font-size:15px;line-height:1.6;max-width:290px;margin:0 auto 30px}
+.trust-row{display:flex;justify-content:center;gap:22px;margin-top:24px;font-size:12.5px;color:var(--muted);font-weight:600}
+.trust-row b{display:block;font-size:16px;color:var(--ink)}
+
+/* Onboarding */
+.onb-art{height:300px;border-radius:26px;margin:14px 0 28px;position:relative;overflow:hidden;display:grid;place-items:center}
+.onb-art.a{background:linear-gradient(150deg,#DDF1EE,#B9E4DE)}
+.onb-art.b{background:linear-gradient(150deg,#FFE9DF,#FFD5C2)}
+.onb-art.c{background:linear-gradient(150deg,#E2EDF7,#C9DDF0)}
+.onb-art .blob{position:absolute;border-radius:50%;background:rgba(255,255,255,.55)}
+.onb h2{font-size:26px;letter-spacing:-.02em;margin-bottom:10px}
+.onb p{color:var(--muted);line-height:1.65;font-size:15px;margin-bottom:26px}
+.dots{display:flex;gap:7px;justify-content:center;margin:20px 0 4px}
+.dots i{width:8px;height:8px;border-radius:99px;background:#CBDBE0;transition:.25s}
+.dots i.on{width:26px;background:var(--teal)}
+.skip{width:100%;min-height:50px;font-weight:700;color:var(--muted);font-size:15px}
+
+/* Login */
+.login-hero{margin:16px 0 26px}
+.login-hero h2{font-size:27px;letter-spacing:-.02em;margin-bottom:8px}
+.login-hero p{color:var(--muted);line-height:1.6;font-size:14.5px}
+.phone-input{display:flex;gap:10px}
+.phone-input .cc{flex:0 0 78px;display:flex;align-items:center;justify-content:center;gap:5px;background:var(--white);border:1.5px solid var(--line);border-radius:14px;font-weight:700;min-height:54px}
+.otp-row{display:none;gap:10px;margin:4px 0 16px}
+.otp-row.show{display:flex}
+.otp-row input{flex:1;height:58px;text-align:center;font-size:22px;font-weight:800;border:1.5px solid var(--line);border-radius:14px;background:var(--white)}
+.otp-row input:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-soft)}
+.divider{display:flex;align-items:center;gap:14px;color:#9DB0BB;font-size:12.5px;font-weight:700;margin:22px 0}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
+.social{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.social button{min-height:54px;background:var(--white);border:1.5px solid var(--line);border-radius:14px;font-weight:700;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:9px}
+.terms{font-size:12px;color:#9DB0BB;text-align:center;line-height:1.6;margin-top:20px}
+.terms a{color:var(--teal);font-weight:700;text-decoration:none}
+
+/* Home */
+.home-head{display:flex;align-items:center;gap:13px;margin:8px 0 20px}
+.home-head .hi{flex:1}
+.home-head .hi small{color:var(--muted);font-size:13px;font-weight:600}
+.home-head .hi h2{font-size:20px;letter-spacing:-.01em}
+.icon-btn{width:48px;height:48px;border-radius:15px;background:var(--white);border:1px solid var(--line);display:grid;place-items:center;position:relative}
+.icon-btn .ping{position:absolute;top:11px;right:12px;width:9px;height:9px;border-radius:50%;background:var(--coral);border:2px solid #fff}
+.search{display:flex;align-items:center;gap:11px;background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:0 16px;min-height:56px}
+.search input{border:none;outline:none;flex:1;font-size:15px;background:none;color:var(--ink)}
+.search input::placeholder{color:#9DB0BB}
+.upcoming{background:linear-gradient(135deg,var(--teal),#0A6665);border-radius:22px;padding:19px;color:#fff;box-shadow:0 16px 32px rgba(14,124,123,.32)}
+.upcoming .u-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.upcoming .u-top span{font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#BFE3E1}
+.upcoming .when{background:rgba(255,255,255,.18);padding:5px 11px;border-radius:999px;font-size:12px;font-weight:700}
+.upcoming .u-main{display:flex;gap:14px;align-items:center}
+.upcoming h4{font-size:16.5px}
+.upcoming p{font-size:13px;color:#CFECEA;margin-top:3px;line-height:1.5}
+.upcoming .u-actions{display:flex;gap:10px;margin-top:16px}
+.upcoming .u-actions button{flex:1;min-height:46px;border-radius:12px;font-weight:700;font-size:13.5px;background:#fff;color:var(--teal-dark)}
+.upcoming .u-actions button.alt{background:rgba(255,255,255,.16);color:#fff}
+.cat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px}
+.cat{background:var(--white);border:1.5px solid var(--line);border-radius:18px;padding:16px 8px 13px;text-align:center;min-height:104px;transition:.18s}
+.cat:hover{border-color:var(--teal)}
+.cat .ic{width:46px;height:46px;margin:0 auto 9px;border-radius:14px;display:grid;place-items:center}
+.cat span{font-size:12px;font-weight:700;line-height:1.3;display:block;color:#33444F}
+.therapist{display:flex;gap:14px;width:100%;text-align:left;background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px;margin-bottom:12px;transition:.18s;align-items:flex-start}
+.therapist:hover{border-color:#BFDCD9;box-shadow:0 10px 24px rgba(14,80,80,.08)}
+.therapist .info{flex:1;min-width:0}
+.therapist h4{font-size:15.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.therapist .spec{font-size:13px;color:var(--muted);margin:3px 0 7px}
+.therapist .meta{font-size:12.5px;color:#51636F;font-weight:600;display:flex;flex-wrap:wrap;gap:5px 12px}
+.therapist .price{text-align:right;flex:0 0 auto}
+.therapist .price b{font-size:15px;color:var(--teal-dark)}
+.therapist .price small{display:block;color:#9DB0BB;font-size:11px;font-weight:600}
+.book-mini{margin-top:9px;background:var(--teal-soft);color:var(--teal-dark);font-weight:800;font-size:12.5px;padding:9px 16px;border-radius:10px;min-height:38px}
+.empty{display:none;text-align:center;color:var(--muted);padding:26px 10px;font-size:14px;line-height:1.6}
+.empty.show{display:block}
+
+/* Concern list */
+.concern{display:flex;gap:14px;align-items:center;width:100%;text-align:left;background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:12px;transition:.18s;min-height:84px}
+.concern .ic{width:52px;height:52px;flex:0 0 52px;border-radius:16px;display:grid;place-items:center}
+.concern .info{flex:1}
+.concern h4{font-size:15.5px;margin-bottom:4px}
+.concern p{font-size:13px;color:var(--muted)}
+.concern .radio{width:26px;height:26px;flex:0 0 26px;border-radius:50%;border:2px solid #C7D6DB;display:grid;place-items:center}
+.concern.selected{border-color:var(--teal);background:#F2FAF9;box-shadow:0 10px 24px rgba(14,124,123,.1)}
+.concern.selected .radio{border-color:var(--teal);background:var(--teal)}
+.concern.selected .radio::after{content:"";width:10px;height:10px;border-radius:50%;background:#fff}
+.sticky-cta{position:sticky;bottom:96px;margin-top:8px}
+.screen.no-nav .sticky-cta{bottom:6px}
+
+/* Profile */
+.profile-hero{text-align:center;padding:10px 0 4px}
+.profile-hero .avatar{margin:0 auto 14px;box-shadow:0 14px 28px rgba(14,80,80,.2)}
+.profile-hero h2{font-size:23px;display:flex;justify-content:center;gap:7px;align-items:center}
+.profile-hero p{color:var(--muted);font-size:14px;margin:5px 0 12px}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin:18px 0}
+.stat{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:15px 6px;text-align:center}
+.stat b{font-size:16px;display:block}
+.stat span{font-size:11.5px;color:var(--muted);font-weight:600}
+.profile-sec h3{font-size:16px;margin:20px 0 10px}
+.profile-sec p{font-size:14px;line-height:1.65;color:#41525E}
+.review{background:var(--white);border:1px solid var(--line);border-radius:16px;padding:15px;margin-bottom:10px}
+.review .r-head{display:flex;gap:11px;align-items:center;margin-bottom:8px}
+.review h5{font-size:13.5px}.review small{color:#9DB0BB;font-size:11.5px;font-weight:600}
+.review p{font-size:13.5px;line-height:1.6;color:#41525E}
+
+/* Date & time */
+.date-row{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-bottom:6px}
+.date-cell{background:var(--white);border:1.5px solid var(--line);border-radius:15px;padding:11px 0 9px;text-align:center;min-height:70px;transition:.16s}
+.date-cell small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;color:#9DB0BB;text-transform:uppercase}
+.date-cell b{display:block;font-size:17px;margin:3px 0 1px}
+.date-cell i{font-style:normal;font-size:10px;font-weight:700;color:var(--teal)}
+.date-cell.selected{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 10px 20px rgba(14,124,123,.3)}
+.date-cell.selected small,.date-cell.selected i{color:#BFE3E1}
+.slot-group h3{font-size:15px;margin:22px 0 11px;display:flex;align-items:center;gap:8px}
+.slot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.slot{min-height:52px;border-radius:13px;background:var(--white);border:1.5px solid var(--line);font-weight:700;font-size:14px;color:#33444F;transition:.16s}
+.slot:hover:not(:disabled){border-color:var(--teal)}
+.slot.selected{background:var(--teal);border-color:var(--teal);color:#fff;box-shadow:0 10px 20px rgba(14,124,123,.28)}
+.slot:disabled{background:#EEF3F5;color:#B4C3CB;text-decoration:line-through;cursor:not-allowed}
+.legend{display:flex;gap:18px;font-size:12px;color:var(--muted);font-weight:600;margin-top:16px}
+.legend i{width:12px;height:12px;border-radius:4px;display:inline-block;vertical-align:-1px;margin-right:6px}
+
+/* Details / summary */
+.summary{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.summary .s-head{display:flex;gap:13px;align-items:center;padding-bottom:14px;border-bottom:1px dashed var(--line);margin-bottom:13px}
+.summary h4{font-size:15.5px}.summary .s-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.s-row{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;color:#41525E}
+.s-row b{color:var(--ink)}
+.s-row.total{border-top:1px dashed var(--line);margin-top:9px;padding-top:13px;font-size:15.5px}
+.s-row.total b{color:var(--teal-dark);font-size:17px}
+.visit-toggle{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:16px}
+.visit{background:var(--white);border:1.5px solid var(--line);border-radius:16px;padding:16px 12px;text-align:center;min-height:92px;transition:.16s}
+.visit .vic{font-size:24px;display:block;margin-bottom:7px}
+.visit b{font-size:14px;display:block}
+.visit small{color:var(--muted);font-size:12px;font-weight:600}
+.visit.selected{border-color:var(--teal);background:#F2FAF9}
+
+/* Confirmation */
+.confirm{text-align:center;padding-top:26px}
+.tick{width:104px;height:104px;margin:0 auto 22px;border-radius:50%;background:var(--teal-soft);display:grid;place-items:center;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}to{transform:scale(1);opacity:1}}
+.confirm h2{font-size:26px;letter-spacing:-.02em;margin-bottom:9px}
+.confirm>p{color:var(--muted);font-size:14.5px;line-height:1.6;margin-bottom:24px}
+.confirm .summary{text-align:left}
+.tips{text-align:left;background:var(--coral-soft);border:1px solid #FFD9C9;border-radius:var(--radius);padding:18px;margin-bottom:18px}
+.tips h3{font-size:15px;margin-bottom:11px;color:#B44A22}
+.tips li{list-style:none;font-size:13.5px;line-height:1.55;color:#6B4636;padding-left:26px;position:relative;margin-bottom:8px}
+.tips li::before{content:"✓";position:absolute;left:0;width:18px;height:18px;border-radius:50%;background:var(--coral);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;top:1px}
+.confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:12px}
+
+/* Appointments */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:#E7EFF2;border-radius:14px;padding:5px;margin-bottom:18px}
+.tabs button{min-height:48px;border-radius:10px;font-weight:700;font-size:14.5px;color:var(--muted);transition:.16s}
+.tabs button.active{background:var(--white);color:var(--teal-dark);box-shadow:0 4px 12px rgba(14,80,80,.1)}
+.appt{background:var(--white);border:1.5px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:13px}
+.appt .a-head{display:flex;gap:13px;align-items:center;margin-bottom:13px}
+.appt h4{font-size:15.5px}.appt .a-head p{font-size:13px;color:var(--muted);margin-top:2px}
+.appt .a-when{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}
+.appt .a-when span{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:12.5px;font-weight:700;color:#41525E}
+.appt .a-actions{display:flex;gap:10px}
+.appt .a-actions button{flex:1;min-height:48px;border-radius:12px;font-weight:700;font-size:13.5px}
+.appt .resched{background:var(--teal-soft);color:var(--teal-dark)}
+.appt .cancel{background:#FFF0EA;color:#C7502B}
+.appt.cancelled{opacity:.62}
+.appt .rebook{background:var(--teal);color:#fff}
+.rate-row{display:flex;gap:6px;align-items:center}
+.rate-row button{font-size:24px;color:#D5E1E6;min-height:44px;min-width:40px}
+.rate-row button.on{color:#F5A623}
+
+@media(max-width:980px){
+  .page{grid-template-columns:1fr;gap:36px;padding-top:30px}
+  .intro{padding-top:0}.intro h1{font-size:40px}
+  .phone-wrap{position:static}
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ======= Side panel / screen switcher ======= -->
+  <aside class="intro">
+    <span class="eyebrow"><i></i>Future Interns · UI/UX Task 2 · FUTURE_UX_02</span>
+    <h1>Physio<em>Care</em></h1>
+    <p class="tag">Book recovery, without the waiting room.</p>
+    <p class="lead">A physiotherapy appointment-booking app designed so a patient in pain can go from
+      “my back hurts” to a confirmed session in under two minutes — concern-first browsing,
+      trust signals on every therapist, and a calm four-step booking flow.</p>
+    <div class="chips">
+      <span class="chip"><b>10</b> screens</span>
+      <span class="chip"><b>4-step</b> booking flow</span>
+      <span class="chip"><b>390 × 844</b> mobile frame</span>
+      <span class="chip"><b>48px+</b> tap targets</span>
+    </div>
+    <div class="switcher">
+      <h2>Jump to a screen — or just tap through the phone</h2>
+      <div class="switcher-grid" id="switcher"></div>
+    </div>
+    <p class="hint"><b>Try the full flow:</b> Get Started → onboarding → login (any 10-digit number,
+      OTP <b>1234</b>) → pick a concern → choose a therapist → date &amp; time → details →
+      confirmation. Your booking then appears under <b>My Appointments</b>, where you can
+      reschedule or cancel it.</p>
+  </aside>
+
+  <!-- ======= Phone ======= -->
+  <div class="phone-wrap">
+    <div class="phone">
+      <div class="notch"></div>
+      <div class="screen-shell">
+        <div class="statusbar">
+          <span id="clock">9:41</span>
+          <span class="icons" aria-hidden="true">
+            <svg width="17" height="11" viewBox="0 0 17 11" fill="#1F2A33"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1" opacity=".35"/></svg>
+            <svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="#1F2A33" stroke-width="1.8" stroke-linecap="round"><path d="M1.5 3.5a10 10 0 0 1 13 0M4 6.2a6 6 0 0 1 8 0"/><circle cx="8" cy="9.4" r="1.2" fill="#1F2A33" stroke="none"/></svg>
+            <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".7" y=".7" width="20" height="10.6" rx="3.2" fill="none" stroke="#1F2A33" opacity=".4"/><rect x="2.2" y="2.2" width="14" height="7.6" rx="1.8" fill="#1F2A33"/><path d="M23.2 4v4a2.2 2.2 0 0 0 0-4Z" fill="#1F2A33" opacity=".4"/></svg>
+          </span>
+        </div>
+
+        <div class="viewport" id="viewport">
+
+          <!-- 1 · SPLASH / WELCOME -->
+          <section class="screen no-nav splash" data-screen="splash">
+            <div style="display:flex;justify-content:center">
+              <div class="logo">
+                <div class="logo-mark">
+                  <svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.5-6 4 11 2.5-5h6"/></svg>
+                </div>
+                <div class="logo-name">Physio<span>Care</span></div>
+              </div>
+            </div>
+            <div class="splash-art" aria-hidden="true">
+              <div class="ring"></div>
+              <div class="ring2">
+                <svg width="150" height="150" viewBox="0 0 150 150">
+                  <circle cx="75" cy="42" r="17" fill="#FFD9C9"/>
+                  <path d="M58 40a17 17 0 0 1 34 0l-2-9a19 19 0 0 0-30 0Z" fill="#1F2A33"/>
+                  <path d="M48 128c2-26 12-40 27-40s25 14 27 40Z" fill="#0E7C7B"/>
+                  <path d="M75 88v40" stroke="#0A5E5D" stroke-width="3"/>
+                  <circle cx="75" cy="104" r="9" fill="#fff"/>
+                  <path d="M69 104h3l1.6-3.4 2.6 6 1.6-2.6H81" stroke="#FF8A65" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="30" cy="66" r="13" fill="#fff"/><path d="M24 66h3.4L29.4 61l3.4 9 2-4H38" stroke="#0E7C7B" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="121" cy="58" r="12" fill="#FF8A65"/><path d="m115.5 58 4 4 7-7.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+            <h2>Book recovery,<br>without the <em>waiting room.</em></h2>
+            <p>Expert physiotherapists near you, honest prices, and a confirmed session in under two minutes.</p>
+            <button class="btn" data-go="onboarding">Get Started
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15m-6-7 7 7-7 7"/></svg>
+            </button>
+            <button class="skip" data-go="login">I already have an account</button>
+            <div class="trust-row">
+              <span><b>4.8 ★</b>12,400 reviews</span>
+              <span><b>250+</b>verified therapists</span>
+              <span><b>38k</b>sessions booked</span>
+            </div>
+          </section>
+
+          <!-- 2 · ONBOARDING -->
+          <section class="screen no-nav onb" data-screen="onboarding">
+            <div style="display:flex;justify-content:flex-end"><button class="skip" style="width:auto;padding:0 6px" data-go="login">Skip</button></div>
+            <div class="onb-art a" id="onbArt" aria-hidden="true"></div>
+            <h2 id="onbTitle"></h2>
+            <p id="onbText"></p>
+            <button class="btn" id="onbNext">Next</button>
+            <div class="dots" id="onbDots"></div>
+          </section>
+
+          <!-- 3 · LOGIN -->
+          <section class="screen no-nav" data-screen="login">
+            <div class="topbar">
+              <button class="back" data-go="splash" aria-label="Back">←</button>
+              <div><h2>Welcome back</h2><p>Log in to book and manage sessions</p></div>
+            </div>
+            <div class="login-hero">
+              <div class="logo" style="margin-bottom:18px">
+                <div class="logo-mark"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h4l2.5-6 4 11 2.5-5h6"/></svg></div>
+                <div class="logo-name">Physio<span>Care</span></div>
+              </div>
+              <h2>Your recovery,<br>one tap away.</h2>
+              <p>Enter your mobile number and we’ll send a one-time code. No passwords to remember — especially when you’re in pain.</p>
+            </div>
+            <div class="field" id="phoneField">
+              <label for="phoneInput">Mobile number</label>
+              <div class="phone-input">
+                <span class="cc">🇮🇳 +91</span>
+                <input id="phoneInput" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210" autocomplete="tel">
+              </div>
+              <p class="err">Please enter a valid 10-digit mobile number.</p>
+            </div>
+            <div class="otp-row" id="otpRow" aria-label="One-time code">
+              <input maxlength="1" inputmode="numeric" aria-label="OTP digit 1">
+              <input maxlength="1" inputmode="numeric" aria-label="OTP digit 2">
+              <input maxlength="1" inputmode="numeric" aria-label="OTP digit 3">
+              <input maxlength="1" inputmode="numeric" aria-label="OTP digit 4">
+            </div>
+            <p id="otpHint" style="display:none;font-size:13px;color:var(--muted);margin:-4px 0 14px">Demo code sent — enter <b style="color:var(--teal-dark)">1234</b> to continue.</p>
+            <button class="btn" id="loginBtn">Send OTP</button>
+            <div class="divider">OR CONTINUE WITH</div>
+            <div class="social">
+              <button data-social="Google"><span style="font-weight:900;color:#4285F4">G</span> Google</button>
+              <button data-social="Apple"><span style="font-size:17px"></span> Apple</button>
+            </div>
+            <button class="skip" data-go="home" style="margin-top:10px">Continue as guest →</button>
+            <p class="terms">By continuing you agree to our <a href="#" onclick="return false">Terms</a> and <a href="#" onclick="return false">Privacy Policy</a>.</p>
+          </section>
+
+          <!-- 4 · HOME -->
+          <section class="screen" data-screen="home">
+            <div class="home-head">
+              <div class="avatar" style="width:52px;height:52px;font-size:18px;background:linear-gradient(140deg,#FF8A65,#F2704D)">M</div>
+              <div class="hi"><small id="greeting">Good morning 👋</small><h2>Mugesh</h2></div>
+              <button class="icon-btn" id="bellBtn" aria-label="Notifications">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F2A33" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 9a6 6 0 1 0-12 0c0 6-2.5 7-2.5 7h17S18 15 18 9ZM10 20a2.2 2.2 0 0 0 4 0"/></svg>
+                <span class="ping"></span>
+              </button>
+            </div>
+            <div class="search">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7A86" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+              <input id="homeSearch" type="search" placeholder="Search pain, therapy or therapist…" aria-label="Search pain, therapy or therapist">
+            </div>
+
+            <div class="section-title"><h3>Your next session</h3><button data-go="appointments">View all</button></div>
+            <div class="upcoming" id="homeUpcoming"></div>
+
+            <div class="section-title"><h3>What’s bothering you?</h3><button data-go="concern">See all</button></div>
+            <div class="cat-grid" id="catGrid"></div>
+
+            <div class="section-title"><h3>Top-rated near you</h3><button data-go="therapists">See all</button></div>
+            <div id="homeTherapists"></div>
+            <div class="empty" id="homeEmpty">No therapists match “<span id="homeEmptyQ"></span>”.<br>Try “back”, “sports” or a name.</div>
+          </section>
+
+          <!-- 5 · CHOOSE CONCERN -->
+          <section class="screen" data-screen="concern">
+            <div class="topbar">
+              <button class="back" data-go="home" aria-label="Back">←</button>
+              <div><h2>Choose your concern</h2><p>Patients think in symptoms — so do we</p></div>
+            </div>
+            <div class="progress" data-progress="1"></div>
+            <div id="concernList"></div>
+            <div class="sticky-cta"><button class="btn" id="concernNext">Continue — choose therapist</button></div>
+          </section>
+
+          <!-- 6 · THERAPIST LIST -->
+          <section class="screen" data-screen="therapists">
+            <div class="topbar">
+              <button class="back" data-go="concern" aria-label="Back">←</button>
+              <div><h2>Choose a therapist</h2><p id="therapistSub">For back pain · near RS Puram</p></div>
+            </div>
+            <div class="progress" data-progress="2"></div>
+            <div style="display:flex;gap:9px;margin-bottom:16px;overflow-x:auto;padding-bottom:2px" id="filterRow">
+              <button class="badge teal" style="min-height:40px;padding:0 16px;font-size:13px" data-filter="all">All</button>
+              <button class="badge grey" style="min-height:40px;padding:0 16px;font-size:13px" data-filter="female">Female</button>
+              <button class="badge grey" style="min-height:40px;padding:0 16px;font-size:13px" data-filter="home">Home visits</button>
+              <button class="badge grey" style="min-height:40px;padding:0 16px;font-size:13px" data-filter="today">Available today</button>
+            </div>
+            <div id="therapistList"></div>
+            <div class="empty" id="therapistEmpty">No therapists match this filter yet.<br>Try “All” to see everyone nearby.</div>
+          </section>
+
+          <!-- 6b · THERAPIST PROFILE -->
+          <section class="screen" data-screen="profile">
+            <div class="topbar">
+              <button class="back" data-go="therapists" aria-label="Back">←</button>
+              <div><h2>Therapist profile</h2><p>Verified by PhysioCare</p></div>
+            </div>
+            <div id="profileBody"></div>
+            <div class="sticky-cta"><button class="btn" id="profileBook">Book appointment</button></div>
+          </section>
+
+          <!-- 7 · DATE & TIME -->
+          <section class="screen" data-screen="datetime">
+            <div class="topbar">
+              <button class="back" data-go="therapists" aria-label="Back">←</button>
+              <div><h2>Select date &amp; time</h2><p id="dtSub">with Dr. Ananya Rao</p></div>
+            </div>
+            <div class="progress" data-progress="3"></div>
+            <div class="date-row" id="dateRow"></div>
+            <p id="dateLabel" style="font-size:13.5px;font-weight:700;color:var(--teal-dark);margin:6px 0 2px"></p>
+            <div id="slotGroups"></div>
+            <div class="legend">
+              <span><i style="background:var(--teal)"></i>Selected</span>
+              <span><i style="background:#fff;border:1.5px solid var(--line)"></i>Available</span>
+              <span><i style="background:#EEF3F5"></i>Booked</span>
+            </div>
+            <div class="sticky-cta" style="margin-top:22px"><button class="btn" id="dtNext" disabled>Select a time slot</button></div>
+          </section>
+
+          <!-- 8 · BOOKING DETAILS -->
+          <section class="screen" data-screen="details">
+            <div class="topbar">
+              <button class="back" data-go="datetime" aria-label="Back">←</button>
+              <div><h2>Booking details</h2><p>Almost done — check &amp; confirm</p></div>
+            </div>
+            <div class="progress" data-progress="4"></div>
+            <div class="summary" id="detailsSummary"></div>
+            <label style="display:block;font-size:13.5px;font-weight:700;margin-bottom:9px">Visit type</label>
+            <div class="visit-toggle">
+              <button class="visit selected" data-visit="clinic"><span class="vic">🏥</span><b>Clinic visit</b><small id="clinicAddr">RS Puram, Coimbatore</small></button>
+              <button class="visit" data-visit="home"><span class="vic">🏠</span><b>Home visit</b><small>+ ₹199 travel fee</small></button>
+            </div>
+            <div class="field" id="nameField">
+              <label for="patientName">Patient name</label>
+              <input id="patientName" type="text" value="Mugeshraj S" autocomplete="name">
+              <p class="err">Please enter the patient’s name.</p>
+            </div>
+            <div class="field" id="patientPhoneField">
+              <label for="patientPhone">Mobile number</label>
+              <input id="patientPhone" type="tel" inputmode="numeric" maxlength="10" placeholder="98765 43210">
+              <p class="err">Please enter a valid 10-digit mobile number.</p>
+            </div>
+            <div class="field">
+              <label for="concernNote">Anything the therapist should know? <span style="color:var(--muted);font-weight:600">(optional)</span></label>
+              <textarea id="concernNote" placeholder="e.g. Lower back pain since 2 weeks, worse while sitting long hours…"></textarea>
+            </div>
+            <div class="summary" id="priceSummary"></div>
+            <button class="btn coral" id="confirmBtn">Confirm booking</button>
+            <p style="text-align:center;font-size:12.5px;color:var(--muted);margin-top:13px">Free reschedule or cancel up to 4 hours before your session.</p>
+          </section>
+
+          <!-- 9 · CONFIRMATION -->
+          <section class="screen" data-screen="confirmation">
+            <div class="confirm">
+              <div class="tick">
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="#0E7C7B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m4.5 12.5 5 5 10-11"/></svg>
+              </div>
+              <h2>Session booked! 🎉</h2>
+              <p id="confirmMsg">We’ve sent the details to your phone.<br>See you soon — recovery starts now.</p>
+              <div class="summary" id="confirmSummary"></div>
+              <div class="confirm-actions">
+                <button class="btn ghost" id="calendarBtn">📅 Add to calendar</button>
+                <button class="btn ghost" id="directionsBtn">🧭 Get directions</button>
+              </div>
+              <div class="tips">
+                <h3>Before your session</h3>
+                <ul>
+                  <li>Wear comfortable, loose clothing you can move in.</li>
+                  <li>Carry previous reports, X-rays or MRI scans if you have them.</li>
+                  <li>Reach 10 minutes early for your first assessment.</li>
+                  <li>Avoid heavy meals 1 hour before the session.</li>
+                </ul>
+              </div>
+              <button class="btn" data-go="appointments">View my appointments</button>
+              <button class="skip" data-go="home">Back to home</button>
+            </div>
+          </section>
+
+          <!-- 10 · MY APPOINTMENTS -->
+          <section class="screen" data-screen="appointments">
+            <div class="topbar">
+              <button class="back" data-go="home" aria-label="Back">←</button>
+              <div><h2>My appointments</h2><p>Reschedule or cancel anytime</p></div>
+            </div>
+            <div class="tabs" role="tablist">
+              <button class="active" data-tab="upcoming" role="tab">Upcoming</button>
+              <button data-tab="past" role="tab">Past</button>
+            </div>
+            <div id="apptList"></div>
+            <div class="empty" id="apptEmpty"></div>
+            <button class="btn" data-go="concern" style="margin-top:8px">+ Book a new session</button>
+          </section>
+
+        </div><!-- /viewport -->
+
+        <nav class="bottomnav hidden" id="bottomNav" aria-label="Main">
+          <button class="navitem" data-nav="home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m3.5 10.5 8.5-7 8.5 7V20a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 20Z"/></svg>
+            Home<span class="navdot"></span>
+          </button>
+          <button class="navitem" data-nav="concern">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.6-4.6"/></svg>
+            Book<span class="navdot"></span>
+          </button>
+          <button class="navitem" data-nav="appointments">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+            Appointments<span class="navdot"></span>
+          </button>
+          <button class="navitem" data-nav="login">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1.4-3.6 4.2-5.4 7.5-5.4s6.1 1.8 7.5 5.4"/></svg>
+            Profile<span class="navdot"></span>
+          </button>
+        </nav>
+
+        <div class="toast" id="toast" role="status"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= Data ================= */
+const CONCERNS = [
+  {id:"back",    name:"Back Pain",          service:"Back pain assessment",        mins:45, price:699, icon:"🦴", tint:"#E3F2F1", blurb:"Lower & upper back, sciatica"},
+  {id:"neck",    name:"Neck & Shoulder",    service:"Neck & shoulder therapy",     mins:40, price:599, icon:"💆", tint:"#FFF0EA", blurb:"Stiffness, frozen shoulder"},
+  {id:"sports",  name:"Sports Injury",      service:"Sports injury rehab",         mins:60, price:899, icon:"🏃", tint:"#E7F0FA", blurb:"Sprains, ACL, return to play"},
+  {id:"posture", name:"Posture",            service:"Posture correction",          mins:45, price:649, icon:"🧍", tint:"#F0EAF7", blurb:"Desk posture, rounded shoulders"},
+  {id:"surgery", name:"Post-Surgery Rehab", service:"Post-surgery rehabilitation", mins:60, price:999, icon:"🩹", tint:"#EAF5EC", blurb:"Knee / hip replacement recovery"},
+  {id:"knee",    name:"Knee & Joint Pain",  service:"Knee & joint therapy",        mins:45, price:699, icon:"🦵", tint:"#FFF6E0", blurb:"Arthritis, knee strengthening"}
+];
+const THERAPISTS = [
+  {id:"ananya", name:"Dr. Ananya Rao",  initials:"AR", grad:"linear-gradient(140deg,#0E7C7B,#14A79C)", spec:"MPT · Orthopaedic Physiotherapy", rating:4.9, reviews:412, exp:8,  dist:"1.2 km", langs:"English · Tamil · Hindi", fee:699, gender:"female", home:true,  today:true,
+   clinic:"PhysioCare Clinic, RS Puram, Coimbatore", tags:["Back pain","Sciatica","Manual therapy"],
+   about:"Ananya specialises in spine care and has helped 3,000+ patients recover from chronic back and neck pain with a mix of manual therapy and graded exercise — no unnecessary machines, no rushed sessions."},
+  {id:"karthik", name:"Dr. Karthik Menon", initials:"KM", grad:"linear-gradient(140deg,#3E7CB1,#5B9BD5)", spec:"MPT · Sports Physiotherapy", rating:4.8, reviews:287, exp:6, dist:"2.4 km", langs:"English · Tamil · Malayalam", fee:899, gender:"male", home:false, today:true,
+   clinic:"PhysioCare Clinic, Saibaba Colony, Coimbatore", tags:["Sports injury","ACL rehab","Strength training"],
+   about:"Former physio for a state-level football academy, Karthik focuses on safe return-to-play programmes for runners and athletes recovering from ligament and muscle injuries."},
+  {id:"priya", name:"Dr. Priya Nair", initials:"PN", grad:"linear-gradient(140deg,#FF8A65,#F2704D)", spec:"MPT · Neuro & Post-Surgical Rehab", rating:4.9, reviews:358, exp:10, dist:"3.1 km", langs:"English · Tamil · Malayalam", fee:999, gender:"female", home:true, today:false,
+   clinic:"PhysioCare Clinic, Peelamedu, Coimbatore", tags:["Post-surgery","Stroke rehab","Balance training"],
+   about:"With a decade of hospital and home-care experience, Priya designs patient, step-by-step rehab plans after knee/hip replacement and neurological conditions."},
+  {id:"arjun", name:"Dr. Arjun Selvam", initials:"AS", grad:"linear-gradient(140deg,#7B6FB8,#9A8CD0)", spec:"BPT · Manual Therapy & Posture", rating:4.7, reviews:194, exp:5, dist:"1.8 km", langs:"English · Tamil", fee:649, gender:"male", home:true, today:true,
+   clinic:"PhysioCare Clinic, RS Puram, Coimbatore", tags:["Posture","Desk ergonomics","Dry needling"],
+   about:"Arjun works with desk professionals on posture correction and chronic neck/shoulder tension, combining hands-on therapy with simple daily movement routines."}
+];
+const REVIEWS = [
+  {name:"Divya S.", when:"2 weeks ago", stars:5, text:"My lower back pain reduced within 4 sessions. She explained every exercise patiently and never rushed. Booking through the app took a minute."},
+  {name:"Ramesh K.", when:"1 month ago", stars:5, text:"Very professional clinic, on-time appointments. The home exercise plan actually fits my routine, so I stuck with it."},
+  {name:"Meera J.", when:"1 month ago", stars:4, text:"Clean clinic and clear pricing — no surprise charges. Evening slots fill fast, so book a day ahead."}
+];
+const SLOT_GROUPS = [
+  {label:"🌅 Morning",   slots:["8:00 AM","9:00 AM","10:00 AM","11:00 AM"]},
+  {label:"☀️ Afternoon", slots:["12:00 PM","2:00 PM","3:00 PM","4:00 PM"]},
+  {label:"🌆 Evening",   slots:["5:00 PM","6:00 PM","7:00 PM","8:00 PM"]}
+];
+const SCREENS = [
+  ["splash","1 · Splash / Welcome"],["onboarding","2 · Onboarding"],["login","3 · Login / OTP"],
+  ["home","4 · Home"],["concern","5 · Choose Concern"],["therapists","6 · Therapist List"],
+  ["profile","6b · Therapist Profile"],["datetime","7 · Date & Time"],["details","8 · Booking Details"],
+  ["confirmation","9 · Confirmation"],["appointments","10 · My Appointments"]
+];
+const NAV_SCREENS = {home:"home", concern:"concern", therapists:"concern", profile:"concern",
+                     datetime:"concern", details:"concern", confirmation:"appointments", appointments:"appointments"};
+
+/* ================= State ================= */
+const state = {
+  screen:"splash", concern:CONCERNS[0], therapist:THERAPISTS[0],
+  dateIdx:1, time:null, visit:"clinic", filter:"all", tab:"upcoming",
+  booking:null, rescheduling:null,
+  appointments:[
+    {id:"PC-2481", therapist:THERAPISTS[0], concern:CONCERNS[0], dateLabel:"Tomorrow", time:"10:00 AM", visit:"clinic", status:"upcoming", price:699},
+    {id:"PC-2317", therapist:THERAPISTS[3], concern:CONCERNS[3], dateLabel:"12 Dec 2026", time:"6:00 PM", visit:"clinic", status:"past", price:649, rating:0},
+    {id:"PC-2190", therapist:THERAPISTS[0], concern:CONCERNS[0], dateLabel:"28 Nov 2026", time:"9:00 AM", visit:"home", status:"past", price:898, rating:5}
+  ]
+};
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const money = n => "₹" + n.toLocaleString("en-IN");
+const dates = Array.from({length:7}, (_,i)=>{ const d=new Date(); d.setDate(d.getDate()+i); return d; });
+const fmtDay = d => d.toLocaleDateString("en-IN",{weekday:"short"});
+const fmtFull = d => d.toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+const fmtShort = d => d.toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+
+/* ================= Navigation ================= */
+function go(screen){
+  state.screen = screen;
+  $$(".screen").forEach(el=>el.classList.toggle("active", el.dataset.screen===screen));
+  $("#viewport").scrollTop = 0;
+  const navKey = NAV_SCREENS[screen];
+  $("#bottomNav").classList.toggle("hidden", !navKey);
+  $$(".navitem").forEach(n=>n.classList.toggle("active", n.dataset.nav===navKey));
+  $$("#switcher .sw").forEach(b=>b.classList.toggle("active", b.dataset.go===screen));
+  if(screen==="therapists") renderTherapists();
+  if(screen==="profile") renderProfile();
+  if(screen==="datetime") renderDateTime();
+  if(screen==="details") renderDetails();
+  if(screen==="appointments") renderAppointments();
+  if(screen==="home") renderHomeUpcoming();
+}
+document.addEventListener("click", e=>{
+  const t = e.target.closest("[data-go]");
+  if(t) go(t.dataset.go);
+});
+$$(".navitem").forEach(n=>n.addEventListener("click", ()=>go(n.dataset.nav)));
+$("#switcher").innerHTML = SCREENS.map(([id,label],i)=>
+  `<button class="sw" data-go="${id}">${label}<small>${String(i+1).padStart(2,"0")}</small></button>`).join("");
+
+let toastTimer;
+function toast(msg){
+  const t=$("#toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),3200);
+}
+
+/* Progress indicators */
+$$("[data-progress]").forEach(el=>{
+  const step=+el.dataset.progress, labels=["Concern","Therapist","Date & time","Details"];
+  el.innerHTML = `<div class="steps">${labels.map((l,i)=>
+    `<span class="${i<step?"on":""}">${i+1}. ${l}</span>`).join("")}</div>
+    <div class="track"><div class="fill" style="width:${step/4*100}%"></div></div>`;
+});
+
+/* ================= Onboarding ================= */
+const ONB = [
+  {cls:"a", title:"Expert therapists near you",
+   text:"Verified physiotherapists with real patient ratings, experience and languages — so you can choose with confidence, not guesswork.",
+   art:`<svg width="190" height="190" viewBox="0 0 190 190"><circle cx="95" cy="95" r="72" fill="#fff" opacity=".65"/><circle cx="72" cy="78" r="24" fill="#0E7C7B"/><text x="72" y="86" text-anchor="middle" fill="#fff" font-size="17" font-weight="800">AR</text><circle cx="122" cy="70" r="19" fill="#FF8A65"/><text x="122" y="77" text-anchor="middle" fill="#fff" font-size="14" font-weight="800">PN</text><circle cx="98" cy="124" r="21" fill="#3E7CB1"/><text x="98" y="131" text-anchor="middle" fill="#fff" font-size="15" font-weight="800">KM</text><path d="M140 118l4.5 4.5L154 113" stroke="#0E7C7B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="145" cy="118" r="15" fill="#fff"/></svg>`},
+  {cls:"b", title:"Book in minutes",
+   text:"Pick your concern, therapist and a time that suits you. Four clear steps, honest prices up front, and free rescheduling up to 4 hours before.",
+   art:`<svg width="190" height="190" viewBox="0 0 190 190"><rect x="42" y="38" width="106" height="116" rx="16" fill="#fff"/><rect x="42" y="38" width="106" height="30" rx="15" fill="#FF8A65"/><circle cx="66" cy="32" r="6" fill="#1F2A33"/><circle cx="124" cy="32" r="6" fill="#1F2A33"/>${[0,1,2].map(r=>[0,1,2,3].map(c=>`<rect x="${56+c*22}" y="${82+r*22}" width="15" height="15" rx="4.5" fill="${r===1&&c===2?"#0E7C7B":"#F1E3DC"}"/>`).join("")).join("")}<circle cx="139" cy="140" r="19" fill="#0E7C7B"/><path d="m130.5 140 6 6 11-12" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`},
+  {cls:"c", title:"Track your recovery",
+   text:"Session reminders, preparation tips and your full appointment history in one place — so every visit builds on the last.",
+   art:`<svg width="200" height="190" viewBox="0 0 200 190"><path d="M25 150 C60 150 65 105 95 100 S140 60 172 38" stroke="#0E7C7B" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M25 150 C60 150 65 105 95 100 S140 60 172 38 L172 162 L25 162Z" fill="#0E7C7B" opacity=".12"/><circle cx="25" cy="150" r="7" fill="#FF8A65"/><circle cx="95" cy="100" r="7" fill="#fff" stroke="#0E7C7B" stroke-width="4"/><circle cx="172" cy="38" r="16" fill="#FF8A65"/><path d="m165 38 5 5 9.5-10" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><text x="25" y="182" font-size="12" font-weight="700" fill="#6B7A86">Week 1</text><text x="140" y="182" font-size="12" font-weight="700" fill="#0A5E5D">Pain-free 🎉</text></svg>`}
+];
+let onbIdx = 0;
+function renderOnb(){
+  const s = ONB[onbIdx];
+  $("#onbArt").className = "onb-art " + s.cls;
+  $("#onbArt").innerHTML = `<span class="blob" style="width:120px;height:120px;top:-40px;right:-30px"></span>
+    <span class="blob" style="width:80px;height:80px;bottom:-26px;left:-18px"></span>` + s.art;
+  $("#onbTitle").textContent = s.title;
+  $("#onbText").textContent = s.text;
+  $("#onbNext").textContent = onbIdx === ONB.length-1 ? "Get Started" : "Next";
+  $("#onbDots").innerHTML = ONB.map((_,i)=>`<i class="${i===onbIdx?"on":""}"></i>`).join("");
+}
+$("#onbNext").addEventListener("click", ()=>{
+  if(onbIdx < ONB.length-1){ onbIdx++; renderOnb(); }
+  else { onbIdx = 0; renderOnb(); go("login"); }
+});
+renderOnb();
+
+/* ================= Login ================= */
+let otpSent = false;
+$("#loginBtn").addEventListener("click", ()=>{
+  const phone = $("#phoneInput").value.replace(/\D/g,"");
+  const field = $("#phoneField");
+  if(!otpSent){
+    if(phone.length !== 10){ field.classList.add("invalid"); return; }
+    field.classList.remove("invalid");
+    otpSent = true;
+    $("#otpRow").classList.add("show");
+    $("#otpHint").style.display = "block";
+    $("#loginBtn").textContent = "Verify & Continue";
+    $$("#otpRow input")[0].focus();
+    toast("OTP sent to +91 " + phone);
+  } else {
+    const code = $$("#otpRow input").map(i=>i.value).join("");
+    if(code !== "1234"){ toast("Incorrect code — try 1234 for this demo."); return; }
+    $("#patientPhone").value = phone;
+    toast("Welcome to PhysioCare, Mugesh 👋");
+    go("home");
+  }
+});
+$$("#otpRow input").forEach((inp,i,all)=>{
+  inp.addEventListener("input", ()=>{ inp.value = inp.value.replace(/\D/g,""); if(inp.value && i<3) all[i+1].focus(); });
+  inp.addEventListener("keydown", e=>{ if(e.key==="Backspace" && !inp.value && i>0) all[i-1].focus(); });
+});
+$$("[data-social]").forEach(b=>b.addEventListener("click", ()=>{
+  toast("Continuing with " + b.dataset.social + "…"); setTimeout(()=>go("home"), 650);
+}));
+$("#bellBtn").addEventListener("click", ()=>toast("🔔 Reminder: your session tomorrow at 10:00 AM. Wear comfortable clothing."));
+
+/* ================= Home ================= */
+const hour = new Date().getHours();
+$("#greeting").textContent = (hour<12 ? "Good morning" : hour<17 ? "Good afternoon" : "Good evening") + " 👋";
+$("#clock").textContent = new Date().toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:false});
+
+function therapistCard(t, compact){
+  return `<button class="therapist" data-therapist="${t.id}" aria-label="View ${t.name}">
+    <span class="avatar" style="width:58px;height:58px;font-size:18px;background:${t.grad}">${t.initials}</span>
+    <span class="info">
+      <h4>${t.name} <span class="badge teal">✓ Verified</span></h4>
+      <p class="spec">${t.spec}</p>
+      <span class="meta"><span>⭐ ${t.rating} (${t.reviews})</span><span>${t.exp} yrs exp</span><span>📍 ${t.dist}</span>${compact?"":`<span>🗣 ${t.langs}</span>`}</span>
+    </span>
+    <span class="price"><b>${money(t.fee)}</b><small>per session</small><br><span class="book-mini">Book</span></span>
+  </button>`;
+}
+function renderHomeTherapists(q=""){
+  const list = THERAPISTS.filter(t =>
+    (t.name+" "+t.spec+" "+t.tags.join(" ")).toLowerCase().includes(q.toLowerCase()));
+  $("#homeTherapists").innerHTML = list.slice(0,3).map(t=>therapistCard(t,true)).join("");
+  $("#homeEmpty").classList.toggle("show", list.length===0);
+  $("#homeEmptyQ").textContent = q;
+}
+$("#catGrid").innerHTML = CONCERNS.map(c =>
+  `<button class="cat" data-concern="${c.id}"><span class="ic" style="background:${c.tint};font-size:23px">${c.icon}</span><span>${c.name}</span></button>`).join("");
+$("#homeSearch").addEventListener("input", e=>renderHomeTherapists(e.target.value.trim()));
+renderHomeTherapists();
+
+function renderHomeUpcoming(){
+  const next = state.appointments.find(a=>a.status==="upcoming");
+  const box = $("#homeUpcoming");
+  if(!next){
+    box.innerHTML = `<div class="u-top"><span>No upcoming session</span></div>
+      <div class="u-main"><div><h4>Ready when you are</h4><p>Book your next physiotherapy session in under 2 minutes.</p></div></div>
+      <div class="u-actions"><button data-go="concern">Book a session</button></div>`;
+    return;
+  }
+  box.innerHTML = `
+    <div class="u-top"><span>Upcoming appointment</span><span class="when">${next.dateLabel} · ${next.time}</span></div>
+    <div class="u-main">
+      <span class="avatar" style="width:54px;height:54px;font-size:17px;background:rgba(255,255,255,.22)">${next.therapist.initials}</span>
+      <div><h4>${next.therapist.name}</h4>
+      <p>${next.concern.service} · ${next.visit==="home" ? "Home visit" : next.therapist.clinic.split(",").slice(1).join(",").trim()}</p></div>
+    </div>
+    <div class="u-actions">
+      <button data-home-resched="${next.id}">Reschedule</button>
+      <button class="alt" data-go="appointments">View details</button>
+    </div>`;
+}
+
+/* ================= Concern ================= */
+function renderConcerns(){
+  $("#concernList").innerHTML = CONCERNS.map(c=>`
+    <button class="concern ${state.concern.id===c.id?"selected":""}" data-concern="${c.id}" aria-pressed="${state.concern.id===c.id}">
+      <span class="ic" style="background:${c.tint};font-size:25px">${c.icon}</span>
+      <span class="info"><h4>${c.service}</h4><p>${c.blurb}</p>
+      <p style="margin-top:5px"><span class="badge grey">⏱ ${c.mins} min</span> <span class="badge coral">from ${money(c.price)}</span></p></span>
+      <span class="radio"></span>
+    </button>`).join("");
+}
+renderConcerns();
+$("#concernNext").addEventListener("click", ()=>go("therapists"));
+
+/* ================= Therapists & profile ================= */
+function renderTherapists(){
+  $("#therapistSub").textContent = `For ${state.concern.name.toLowerCase()} · near RS Puram, Coimbatore`;
+  let list = THERAPISTS;
+  if(state.filter==="female") list = list.filter(t=>t.gender==="female");
+  if(state.filter==="home")   list = list.filter(t=>t.home);
+  if(state.filter==="today")  list = list.filter(t=>t.today);
+  $("#therapistList").innerHTML = list.map(t=>therapistCard(t,false)).join("");
+  $("#therapistEmpty").classList.toggle("show", list.length===0);
+  $$("#filterRow button").forEach(b=>{
+    const on = b.dataset.filter===state.filter;
+    b.className = "badge " + (on?"teal":"grey");
+    b.style.cssText = "min-height:40px;padding:0 16px;font-size:13px";
+  });
+}
+$$("#filterRow button").forEach(b=>b.addEventListener("click", ()=>{ state.filter=b.dataset.filter; renderTherapists(); }));
+
+function renderProfile(){
+  const t = state.therapist;
+  $("#profileBody").innerHTML = `
+    <div class="profile-hero">
+      <div class="avatar" style="width:96px;height:96px;font-size:32px;background:${t.grad}">${t.initials}</div>
+      <h2>${t.name} <span class="badge teal">✓ Verified</span></h2>
+      <p>${t.spec}</p>
+      <span class="stars">${"★".repeat(Math.round(t.rating))}${"☆".repeat(5-Math.round(t.rating))}</span>
+      <b style="font-size:14px"> ${t.rating}</b> <span style="color:var(--muted);font-size:13px">(${t.reviews} patient reviews)</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><b>${t.exp} yrs</b><span>Experience</span></div>
+      <div class="stat"><b>${t.dist}</b><span>From you</span></div>
+      <div class="stat"><b>${money(t.fee)}</b><span>Per session</span></div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${t.tags.map(tag=>`<span class="badge teal" style="min-height:32px;padding:0 13px">${tag}</span>`).join("")}
+      <span class="badge grey" style="min-height:32px;padding:0 13px">🗣 ${t.langs}</span>
+      ${t.home?`<span class="badge coral" style="min-height:32px;padding:0 13px">🏠 Home visits available</span>`:""}
+    </div>
+    <div class="profile-sec"><h3>About</h3><p>${t.about}</p></div>
+    <div class="profile-sec"><h3>Clinic</h3><p>📍 ${t.clinic}<br>🕗 Mon–Sat, 8:00 AM – 8:00 PM ${t.today?`· <b style="color:var(--teal-dark)">Slots available today</b>`:""}</p></div>
+    <div class="profile-sec"><h3>Patient reviews</h3>
+      ${REVIEWS.map(r=>`<div class="review">
+        <div class="r-head"><span class="avatar" style="width:38px;height:38px;font-size:13px;background:linear-gradient(140deg,#8FB8B5,#0E7C7B)">${r.name[0]}</span>
+        <div><h5>${r.name}</h5><small>${r.when}</small></div>
+        <span class="stars" style="margin-left:auto">${"★".repeat(r.stars)}${"☆".repeat(5-r.stars)}</span></div>
+        <p>${r.text}</p></div>`).join("")}
+    </div>`;
+  $("#profileBook").textContent = `Book with ${t.name.split(" ").slice(0,2).join(" ")} · ${money(t.fee)}`;
+}
+$("#profileBook").addEventListener("click", ()=>go("datetime"));
+
+/* ================= Date & time ================= */
+function slotBooked(dateIdx, slotIdx){ return (dateIdx*3 + slotIdx*5 + state.therapist.id.length) % 4 === 0; }
+function renderDateTime(){
+  $("#dtSub").textContent = `with ${state.therapist.name} · ${state.concern.service}`;
+  $("#dateRow").innerHTML = dates.map((d,i)=>`
+    <button class="date-cell ${i===state.dateIdx?"selected":""}" data-date="${i}" aria-pressed="${i===state.dateIdx}">
+      <small>${i===0?"Today":fmtDay(d)}</small><b>${d.getDate()}</b><i>${d.toLocaleDateString("en-IN",{month:"short"})}</i>
+    </button>`).join("");
+  $("#dateLabel").textContent = "📅 " + fmtFull(dates[state.dateIdx]);
+  let idx = 0;
+  $("#slotGroups").innerHTML = SLOT_GROUPS.map(g=>`
+    <div class="slot-group"><h3>${g.label}</h3><div class="slot-grid">
+      ${g.slots.map(s=>{ const booked = slotBooked(state.dateIdx, idx++);
+        return `<button class="slot ${state.time===s?"selected":""}" data-slot="${s}" ${booked?"disabled":""} aria-pressed="${state.time===s}">${s}</button>`; }).join("")}
+    </div></div>`).join("");
+  const btn = $("#dtNext");
+  btn.disabled = !state.time;
+  btn.textContent = state.time
+    ? `Continue · ${fmtShort(dates[state.dateIdx])} at ${state.time}`
+    : "Select a time slot";
+}
+$("#dtNext").addEventListener("click", ()=>{
+  if(state.rescheduling){
+    const appt = state.appointments.find(a=>a.id===state.rescheduling);
+    if(appt){ appt.dateLabel = fmtShort(dates[state.dateIdx]); appt.time = state.time; }
+    state.rescheduling = null;
+    toast("✅ Appointment rescheduled to " + fmtShort(dates[state.dateIdx]) + " at " + state.time);
+    go("appointments");
+  } else go("details");
+});
+
+/* ================= Details & confirmation ================= */
+function priceRows(){
+  const base = state.concern.price, travel = state.visit==="home" ? 199 : 0;
+  return {base, travel, total: base + travel};
+}
+function summaryHTML(showId, hidePrice){
+  const t=state.therapist, c=state.concern, p=priceRows();
+  return `
+    <div class="s-head">
+      <span class="avatar" style="width:52px;height:52px;font-size:17px;background:${t.grad}">${t.initials}</span>
+      <div><h4>${t.name}</h4><p>${c.service} · ${c.mins} min</p></div>
+      ${showId?`<span class="badge teal" style="margin-left:auto">${showId}</span>`:""}
+    </div>
+    <div class="s-row"><span>📅 Date</span><b>${fmtFull(dates[state.dateIdx])}</b></div>
+    <div class="s-row"><span>🕐 Time</span><b>${state.time || "—"}</b></div>
+    <div class="s-row"><span>${state.visit==="home"?"🏠 Visit type":"📍 Location"}</span>
+      <b style="text-align:right;max-width:62%">${state.visit==="home" ? "Home visit" : t.clinic}</b></div>
+    ${hidePrice?"":`<div class="s-row"><span>Session fee</span><b>${money(p.base)}</b></div>
+    ${p.travel?`<div class="s-row"><span>Home-visit travel fee</span><b>${money(p.travel)}</b></div>`:""}
+    <div class="s-row total"><span>To pay at ${state.visit==="home"?"visit":"clinic"}</span><b>${money(p.total)}</b></div>`}`;
+}
+function renderDetails(){
+  $("#detailsSummary").innerHTML = summaryHTML(null, true);
+  $("#priceSummary").innerHTML = `
+    <div class="s-row"><span>${state.concern.service} (${state.concern.mins} min)</span><b>${money(priceRows().base)}</b></div>
+    ${priceRows().travel?`<div class="s-row"><span>Home-visit travel fee</span><b>${money(199)}</b></div>`:""}
+    <div class="s-row"><span>Booking fee</span><b style="color:var(--teal-dark)">FREE</b></div>
+    <div class="s-row total"><span>Total</span><b>${money(priceRows().total)}</b></div>`;
+  $("#clinicAddr").textContent = state.therapist.clinic.split(",").slice(1).join(",").trim();
+  $$(".visit").forEach(v=>v.classList.toggle("selected", v.dataset.visit===state.visit));
+}
+$$(".visit").forEach(v=>v.addEventListener("click", ()=>{ state.visit=v.dataset.visit; renderDetails(); }));
+
+$("#confirmBtn").addEventListener("click", ()=>{
+  const name = $("#patientName").value.trim();
+  const phone = $("#patientPhone").value.replace(/\D/g,"");
+  $("#nameField").classList.toggle("invalid", !name);
+  $("#patientPhoneField").classList.toggle("invalid", phone.length!==10);
+  if(!name || phone.length!==10){ toast("Please check the highlighted fields."); return; }
+  const id = "PC-" + Math.floor(2500 + Math.random()*400);
+  state.booking = {id, name, phone, note:$("#concernNote").value.trim()};
+  state.appointments.unshift({
+    id, therapist:state.therapist, concern:state.concern,
+    dateLabel: state.dateIdx===0 ? "Today" : state.dateIdx===1 ? "Tomorrow" : fmtShort(dates[state.dateIdx]),
+    time: state.time, visit: state.visit, status:"upcoming", price: priceRows().total
+  });
+  $("#confirmSummary").innerHTML = summaryHTML(id);
+  $("#confirmMsg").innerHTML =
+    `Thanks, ${name.split(" ")[0]}! We’ve sent the details to <b>+91 ${phone}</b>.<br>See you ${state.dateIdx===0?"today":state.dateIdx===1?"tomorrow":"on "+fmtShort(dates[state.dateIdx])} at ${state.time}.`;
+  go("confirmation");
+});
+$("#calendarBtn").addEventListener("click", ()=>{
+  const d = new Date(dates[state.dateIdx]);
+  const m = (state.time||"10:00 AM").match(/(\d+):(\d+)\s(AM|PM)/);
+  let h = +m[1] % 12 + (m[3]==="PM" ? 12 : 0);
+  d.setHours(h, +m[2], 0, 0);
+  const end = new Date(d.getTime() + state.concern.mins*60000);
+  const stamp = x => x.toISOString().replace(/[-:]/g,"").split(".")[0] + "Z";
+  const ics = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//PhysioCare//EN","BEGIN:VEVENT",
+    "UID:" + (state.booking?state.booking.id:"PC-DEMO") + "@physiocare",
+    "DTSTAMP:" + stamp(new Date()), "DTSTART:" + stamp(d), "DTEND:" + stamp(end),
+    "SUMMARY:PhysioCare — " + state.concern.service + " with " + state.therapist.name,
+    "LOCATION:" + (state.visit==="home" ? "Home visit" : state.therapist.clinic),
+    "DESCRIPTION:Wear comfortable clothing and carry previous reports if any.",
+    "END:VEVENT","END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([ics],{type:"text/calendar"}));
+  a.download = "physiocare-appointment.ics"; a.click();
+  URL.revokeObjectURL(a.href);
+  toast("📅 Calendar file downloaded — open it to add the session.");
+});
+$("#directionsBtn").addEventListener("click", ()=>{
+  toast(state.visit==="home"
+    ? "🏠 No travel needed — your therapist will come to you."
+    : "🧭 " + state.therapist.clinic + " · " + state.therapist.dist + " away");
+});
+
+/* ================= Appointments ================= */
+$$(".tabs button").forEach(b=>b.addEventListener("click", ()=>{
+  state.tab = b.dataset.tab;
+  $$(".tabs button").forEach(x=>x.classList.toggle("active", x===b));
+  renderAppointments();
+}));
+function renderAppointments(){
+  const list = state.appointments.filter(a=>a.status===state.tab || (state.tab==="upcoming" && a.status==="cancelled"));
+  $("#apptList").innerHTML = list.map(a=>`
+    <div class="appt ${a.status==="cancelled"?"cancelled":""}">
+      <div class="a-head">
+        <span class="avatar" style="width:52px;height:52px;font-size:17px;background:${a.therapist.grad}">${a.therapist.initials}</span>
+        <div style="flex:1"><h4>${a.therapist.name}</h4><p>${a.concern.service} · ${a.id}</p></div>
+        <span class="badge ${a.status==="upcoming"?"teal":a.status==="cancelled"?"coral":"grey"}">
+          ${a.status==="upcoming"?"Upcoming":a.status==="cancelled"?"Cancelled":"Completed"}</span>
+      </div>
+      <div class="a-when">
+        <span>📅 ${a.dateLabel}</span><span>🕐 ${a.time}</span>
+        <span>${a.visit==="home"?"🏠 Home visit":"🏥 Clinic"}</span><span>${money(a.price)}</span>
+      </div>
+      ${a.status==="upcoming" ? `<div class="a-actions">
+          <button class="resched" data-resched="${a.id}">↻ Reschedule</button>
+          <button class="cancel" data-cancel="${a.id}">✕ Cancel</button></div>`
+        : a.status==="cancelled" ? `<div class="a-actions">
+          <button class="rebook" data-rebook="${a.id}">Book again</button></div>`
+        : `<div style="display:flex;align-items:center;justify-content:space-between">
+            <span style="font-size:13px;font-weight:700;color:var(--muted)">${a.rating?"Your rating":"Rate your session"}</span>
+            <span class="rate-row">${[1,2,3,4,5].map(n=>
+              `<button class="${n<=(a.rating||0)?"on":""}" data-rate="${a.id}:${n}" aria-label="Rate ${n} stars">★</button>`).join("")}</span>
+          </div>`}
+    </div>`).join("");
+  const empty = $("#apptEmpty");
+  empty.classList.toggle("show", list.length===0);
+  empty.innerHTML = state.tab==="upcoming"
+    ? "No upcoming appointments.<br>Your recovery journey starts with one session 💪"
+    : "No past appointments yet.";
+}
+
+/* ================= Global click delegation for dynamic content ================= */
+document.addEventListener("click", e=>{
+  const concernBtn = e.target.closest("[data-concern]");
+  if(concernBtn){
+    state.concern = CONCERNS.find(c=>c.id===concernBtn.dataset.concern);
+    renderConcerns();
+    if(state.screen==="home") go("concern");
+    return;
+  }
+  const thBtn = e.target.closest("[data-therapist]");
+  if(thBtn){
+    state.therapist = THERAPISTS.find(t=>t.id===thBtn.dataset.therapist);
+    go("profile");
+    return;
+  }
+  const dateBtn = e.target.closest("[data-date]");
+  if(dateBtn){ state.dateIdx = +dateBtn.dataset.date; state.time = null; renderDateTime(); return; }
+  const slotBtn = e.target.closest("[data-slot]");
+  if(slotBtn && !slotBtn.disabled){ state.time = slotBtn.dataset.slot; renderDateTime(); return; }
+  const resched = e.target.closest("[data-resched],[data-home-resched]");
+  if(resched){
+    const id = resched.dataset.resched || resched.dataset.homeResched;
+    const appt = state.appointments.find(a=>a.id===id);
+    if(appt){ state.therapist = appt.therapist; state.concern = appt.concern; }
+    state.rescheduling = id; state.time = null;
+    toast("Pick a new date & time for your session.");
+    go("datetime");
+    return;
+  }
+  const cancel = e.target.closest("[data-cancel]");
+  if(cancel){
+    const appt = state.appointments.find(a=>a.id===cancel.dataset.cancel);
+    if(appt && appt.status==="upcoming"){
+      if(cancel.dataset.armed){
+        appt.status = "cancelled";
+        toast("Appointment cancelled. No charges applied.");
+        renderAppointments(); renderHomeUpcoming();
+      } else {
+        cancel.dataset.armed = "1";
+        cancel.textContent = "Tap again to confirm cancel";
+        setTimeout(()=>{ if(cancel.isConnected){ delete cancel.dataset.armed; cancel.textContent="✕ Cancel"; } }, 3500);
+      }
+    }
+    return;
+  }
+  const rebook = e.target.closest("[data-rebook]");
+  if(rebook){
+    const appt = state.appointments.find(a=>a.id===rebook.dataset.rebook);
+    if(appt){ state.concern = appt.concern; state.therapist = appt.therapist; renderConcerns(); }
+    go("datetime");
+    return;
+  }
+  const rate = e.target.closest("[data-rate]");
+  if(rate){
+    const [id,n] = rate.dataset.rate.split(":");
+    const appt = state.appointments.find(a=>a.id===id);
+    if(appt){ appt.rating = +n; toast("Thanks for rating your session " + n + "★"); renderAppointments(); }
+  }
+});
+
+go("splash");
+</script>
+</body>
+</html>
