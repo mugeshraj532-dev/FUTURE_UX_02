@@ -154,6 +154,3 @@ ratings and the final confirm action.
 - **Tools:** Figma (UI design) · HTML/CSS/JavaScript (interactive prototype)
 - **Author:** Mugeshraj S
 
----
-
-_This is my editable draft — I will personalise the learnings and add screenshots before final submission._
